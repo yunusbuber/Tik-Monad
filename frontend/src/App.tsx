@@ -8,6 +8,8 @@ import { AsyncButton, CopyButton, RoleIcon, TikLogo, TikMark, useToast } from ".
 import {
   connectEvmWallet,
   getBalances,
+  onWalletAccountChange,
+  restoreEvmWallet,
   sendGasTo,
   setTxTelemetryHandler,
   shortAddr,
@@ -51,6 +53,30 @@ function AppInner() {
   useEffect(() => {
     setTxTelemetryHandler((info) => setLastTelemetry(info));
     return () => setTxTelemetryHandler(null);
+  }, []);
+
+  // MetaMask-first: restore an already-connected account on load and follow account switches,
+  // so each person (employer, contractor, worker) acts from their own wallet.
+  useEffect(() => {
+    let alive = true;
+    restoreEvmWallet().then((w) => {
+      if (!alive || !w) return;
+      setWallet(w);
+      setActiveKey("wallet");
+    });
+    const off = onWalletAccountChange((w) => {
+      setWallet(w);
+      if (w) {
+        setActiveKey("wallet");
+        try { localStorage.setItem(LS_ACTIVE, "wallet"); } catch { /* ignore */ }
+        toast("ok", `${L("Cüzdan değişti", "Wallet switched")}: ${shortAddr(w.address)}`);
+      }
+    });
+    return () => {
+      alive = false;
+      off();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const signer: Signer | null = activeKey === "wallet" ? wallet : (demo[activeKey] ?? null);
@@ -145,7 +171,8 @@ function AppInner() {
     }
   }, [demo, wallet, nameOf, toast, refreshBalances]);
 
-  const needsSetup = balances !== null && balances.rawMon === 0n;
+  // "Set Up Demo" funds local demo roles; a real MetaMask wallet gets MON from the faucet instead.
+  const needsSetup = signer?.kind === "demo" && balances !== null && balances.rawMon === 0n;
 
   const ctx: AppState = useMemo(
     () => ({
