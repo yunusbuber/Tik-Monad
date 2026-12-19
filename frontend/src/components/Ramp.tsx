@@ -39,7 +39,8 @@ export function Ramp() {
   const wQuote = wNum > 0 ? quoteMonToTry(wNum) : null;
   const ibanOk = isValidTrIban(iban);
   const tooMuch = balances ? wNum > Number(balances.mon) : false;
-  const canSponsorTopUp = IS_LOCAL || Boolean(SPONSOR_KEY) || wallet?.kind === "wallet";
+  // MetaMask can fund a demo role, but never "top up" itself (that would just send MON to itself).
+  const canSponsorTopUp = IS_LOCAL || Boolean(SPONSOR_KEY) || (wallet?.kind === "wallet" && signer.kind === "demo");
 
   const doDeposit = async () => {
     if (!depQuote || !canSponsorTopUp) return;

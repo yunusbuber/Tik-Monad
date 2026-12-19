@@ -49,16 +49,19 @@ export function Jobs({ dock }: { dock: React.ReactNode }) {
   const latest = jobs?.[0];
   const roleKeyOf = (addr: string) =>
     Object.entries(demo).find(([, s]) => same(s.address, addr))?.[0] ?? null;
+  // With MetaMask active the user acts from their own wallet: never silently switch to a demo role.
+  const walletMode = activeKey === "wallet";
+  const startCreate = () => {
+    if (!walletMode) selectRole("contractor");
+    goTo("create");
+  };
 
   let heroHint = L(
     "Kısa süreli işlerde para aracıda değil, her işin kendi izole kontratında.",
     "Short-term gig funds stay in an isolated smart contract — never with a middleman.",
   );
   let heroCta = L("Yeni İş Oluştur", "Create a Job");
-  let heroAction: () => void = () => {
-    selectRole("contractor");
-    goTo("create");
-  };
+  let heroAction: () => void = startCreate;
   let heroAsync = false;
 
   if (needsSetup) {
@@ -73,7 +76,7 @@ export function Jobs({ dock }: { dock: React.ReactNode }) {
     if (latest.status === JobStatus.PendingApproval) {
       const pending = latest.stakeholders.find((s) => !s.accepted);
       const pendingKey = pending ? roleKeyOf(pending.account) : null;
-      if (pendingKey && activeKey !== pendingKey) {
+      if (!walletMode && pendingKey && activeKey !== pendingKey) {
         heroHint = L(
           `${nameOf(pending!.account)} payını onaylamalı — onay olmadan fonlama kilitlidir.`,
           `${nameOf(pending!.account)} must accept their share before funding unlocks.`,
@@ -93,7 +96,7 @@ export function Jobs({ dock }: { dock: React.ReactNode }) {
         "Tüm paylar onaylandı. İşveren şimdi parayı JobEscrow'a kilitleyebilir.",
         "All shares accepted. Employer can now lock funds in JobEscrow.",
       );
-      if (activeKey !== "client") {
+      if (!walletMode && activeKey !== "client") {
         heroCta = L("İşveren'e Geç", "Switch to Employer");
         heroAction = () => selectRole("client");
       } else {
@@ -105,7 +108,7 @@ export function Jobs({ dock }: { dock: React.ReactNode }) {
         "Para kilitlendi! İhaleci şimdi Kod 1 ve Ödeme QR'ını oluştursun.",
         "Funds locked! Contractor can now generate Code 1 & Payment QR.",
       );
-      if (activeKey !== "contractor") {
+      if (!walletMode && activeKey !== "contractor") {
         heroCta = L("İhaleci'ye Geç", "Switch to Contractor");
         heroAction = () => selectRole("contractor");
       } else {
@@ -119,7 +122,7 @@ export function Jobs({ dock }: { dock: React.ReactNode }) {
         "Kodlar hazır! Çalışan Kod 1 ile varışını kanıtlasın, QR ile tam payını alsın.",
         "Codes ready! Worker checks in with Code 1 and claims full payout via QR.",
       );
-      if (wKey && activeKey !== wKey) {
+      if (!walletMode && wKey && activeKey !== wKey) {
         heroCta = `${nameOf(unpaid!.account)} →`;
         heroAction = () => selectRole(wKey);
       } else {
@@ -267,10 +270,7 @@ export function Jobs({ dock }: { dock: React.ReactNode }) {
             <button
               type="button"
               className="btn btn-pill sm"
-              onClick={() => {
-                selectRole("contractor");
-                goTo("create");
-              }}
+              onClick={startCreate}
             >
               <Plus size={14} /> {L("Yeni İş", "New Job")}
             </button>
@@ -298,10 +298,7 @@ export function Jobs({ dock }: { dock: React.ReactNode }) {
             <button
               type="button"
               className="btn btn-pill"
-              onClick={() => {
-                selectRole("contractor");
-                goTo("create");
-              }}
+              onClick={startCreate}
             >
               <Plus size={15} /> {L("İlk İşi Oluştur", "Create First Job")}
             </button>
