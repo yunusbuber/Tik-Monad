@@ -279,7 +279,7 @@ export function Jobs({ dock }: { dock: React.ReactNode }) {
 
         {error && (
           <div className="callout err">
-            {error}{" "}
+            <span role="alert">{error}</span>
             <button className="btn soft sm btn-pill" onClick={load}>
               {L("Tekrar dene", "Retry")}
             </button>

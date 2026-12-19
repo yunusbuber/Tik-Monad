@@ -121,6 +121,8 @@ export function friendlyError(e: unknown): string {
   for (const [name, pair] of Object.entries(ERRORS)) {
     if (msg.includes(name)) return L(pair[0], pair[1]);
   }
+  if (/HTTP request failed|failed to fetch|network request failed|request timed out|fetch failed/i.test(msg))
+    return L("Monad ağına ulaşılamadı. Lütfen tekrar dene.", "Couldn’t reach the Monad network. Please try again.");
   if (/rejected|denied|User rejected/i.test(msg)) return L("İşlem cüzdanda reddedildi", "Transaction was rejected");
   if (/gas için MON yok|has no MON for gas|yeterli MON yok|Not enough MON/.test(msg)) return msg;
   if (/insufficient funds|insufficient balance|exceeds balance/i.test(msg))
