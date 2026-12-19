@@ -50,8 +50,8 @@ export function Ramp() {
         toast(
           "err",
           L(
-            "MON yüklemek için MetaMask bağla veya faucet.monad.xyz kullan.",
-            "Connect MetaMask or use faucet.monad.xyz to load MON.",
+            "Test MON almak için MetaMask bağla veya faucet kullan.",
+            "Connect MetaMask or use the faucet to get test MON.",
           ),
         );
         return;
@@ -150,7 +150,7 @@ export function Ramp() {
                 <span className="mono">{shortAddr(signer.address)}</span>
                 <CopyButton text={signer.address} title={signer.address} />
                 <div className="spacer" />
-                <span>{L("Adresini kopyalayıp faucet'ten MON al", "Copy address to request testnet MON")}</span>
+                <span>{L("Adresini kopyalayıp faucet'ten MON al", "Copy address to request test MON")}</span>
               </div>
               <a
                 href="https://faucet.monad.xyz"
@@ -159,7 +159,7 @@ export function Ramp() {
                 className="btn btn-pill btn-lg btn-block"
                 style={{ justifyContent: "center", textDecoration: "none" }}
               >
-                faucet.monad.xyz <ExternalLink size={15} />
+                {L("Test MON al", "Get test MON")} <ExternalLink size={15} />
               </a>
             </div>
           )}
@@ -172,7 +172,7 @@ export function Ramp() {
               className="link-btn small"
               style={{ alignSelf: "center" }}
             >
-              {L("veya faucet.monad.xyz üzerinden ücretsiz MON al ↗", "or grab free testnet MON at faucet.monad.xyz ↗")}
+              {L("veya ücretsiz test MON al ↗", "or get free test MON ↗")}
             </a>
           )}
         </section>

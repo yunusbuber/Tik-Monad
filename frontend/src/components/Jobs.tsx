@@ -1,7 +1,7 @@
 import { ArrowRight, Check, Plus, RefreshCw, Sparkles, Zap } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useApp } from "../app-context.tsx";
-import { IS_DEPLOYED, NETWORK_NAME } from "../lib/config.ts";
+import { IS_DEPLOYED } from "../lib/config.ts";
 import { friendlyError, JobStatus, listJobs, type Job } from "../lib/contract.ts";
 import { L } from "../lib/i18n.ts";
 import { JobCard } from "./JobCard.tsx";
@@ -143,7 +143,7 @@ export function Jobs({ dock }: { dock: React.ReactNode }) {
       <section className="ph-hero-stage">
         <div className="ph-hero-content">
           <span className="ph-hero-eyebrow">
-            <Zap size={16} fill="currentColor" /> {NETWORK_NAME} · {L("%5 komisyon", "5% fee")}
+            <Zap size={16} fill="currentColor" /> {L("%5 komisyon", "5% fee")}
           </span>
           <h1 className="ph-hero-title">
             {L("İşini bitir,", "Gig payments,")}
