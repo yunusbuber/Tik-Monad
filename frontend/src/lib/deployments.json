@@ -1,0 +1,9 @@
+{
+  "chainId": 10143,
+  "network": "monadTestnet",
+  "tikAddress": "0x07919d93efff0b8232e2a69d7478545608501257",
+  "feeRecipient": "0xB5eA74Cf4E0F47582D43945384Ac6567e0690F20",
+  "feeBps": 500,
+  "deployer": "0x33e7cb3b1ff65d348b8934167f545b34390645f4",
+  "deployedAt": "2026-12-19T12:07:17.287Z"
+}

@@ -1,0 +1,21 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="tik-fav-top">
+      <polygon points="0,0 128,0 128,104 0,24"/>
+    </clipPath>
+    <clipPath id="tik-fav-bot">
+      <polygon points="0,32 128,112 128,128 0,128"/>
+    </clipPath>
+  </defs>
+  <rect width="128" height="128" rx="32" fill="#1C1C1C"/>
+  <!-- Top-right sliced half shifted slightly up-right -->
+  <g clip-path="url(#tik-fav-top)" transform="translate(2.5 -2.2)">
+    <text x="64" y="81" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-weight="800" font-size="48" letter-spacing="4" fill="#FFFDF8">TIK</text>
+  </g>
+  <!-- Bottom-left sliced half shifted slightly down-left -->
+  <g clip-path="url(#tik-fav-bot)" transform="translate(-2.5 2.2)">
+    <text x="64" y="81" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-weight="800" font-size="48" letter-spacing="4" fill="#AB9FF2">TIK</text>
+  </g>
+  <!-- Razor-thin accent glint along the diagonal cut -->
+  <line x1="10" y1="30" x2="118" y2="98" stroke="#AB9FF2" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+</svg>

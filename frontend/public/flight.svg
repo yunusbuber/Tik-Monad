@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 370">
+ <defs>
+  <linearGradient id="body" x2=".4" y2="1">
+   <stop stop-color="#a59aff"/><stop offset=".45" stop-color="#8164f6"/><stop offset="1" stop-color="#5131c3"/>
+  </linearGradient>
+  <linearGradient id="gold" x2=".8" y2="1">
+   <stop stop-color="#fffcc0"/><stop offset=".58" stop-color="#ffdf72"/><stop offset="1" stop-color="#ffad46"/>
+  </linearGradient>
+  <linearGradient id="wing" x2=".15" y2="1">
+   <stop stop-color="white"/><stop offset=".62" stop-color="#fffaff"/><stop offset="1" stop-color="#cfc4ff"/>
+  </linearGradient>
+  <path id="star" d="M0-26Q3-3 21 0Q3 3 0 26Q-3 3-21 0Q-3-3 0-26" fill="#fffef6"/>
+  <g id="coin" stroke-linejoin="round">
+   <ellipse cx="7" rx="42" ry="51" fill="#ea8636"/>
+   <ellipse rx="42" ry="51" fill="url(#gold)" stroke="#fff3a4" stroke-width="3"/>
+   <ellipse rx="33" ry="40" fill="none" stroke="#efa342" stroke-width="3"/>
+   <path d="M-16 0l11 14 21-29" stroke="#e79036" stroke-width="10" fill="none" stroke-linecap="round"/>
+   <path d="M-17-3l11 14 21-29" stroke="#fffaad" stroke-width="9" fill="none" stroke-linecap="round"/>
+  </g>
+  <path id="feathers" d="M360 181C305 130 248 156 182 83C163 62 149 73 159 108Q168 143 209 164C163 153 198 220 257 219C224 233 285 269 353 222Z" fill="url(#wing)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+ </defs>
+ <use href="#coin" transform="translate(80 223) rotate(-32) scale(.92)"/>
+ <use href="#coin" transform="translate(775 93) rotate(35) scale(1.04)"/>
+ <use href="#coin" transform="translate(685 300) rotate(-18) scale(.58)"/>
+ <use href="#star" x="253" y="55"/><use href="#star" x="821" y="224"/><use href="#star" x="170" y="290"/>
+ <use href="#star" transform="translate(704 48) scale(.48)"/><use href="#star" transform="translate(45 130) scale(.54)"/>
+ <g transform="rotate(-10 450 200)">
+  <use href="#feathers"/><use href="#feathers" transform="translate(900 0) scale(-1 1)"/>
+  <rect x="312" y="96" width="270" height="192" rx="35" fill="#39218f"/>
+  <rect x="326" y="109" width="244" height="80" rx="24" fill="#251553"/>
+  <g transform="rotate(-12 450 135)">
+   <rect x="356" y="55" width="189" height="121" rx="17" fill="#8be6b6" stroke="#cbffdd" stroke-width="4"/>
+   <circle cx="451" cy="112" r="39" fill="#52c79f"/>
+  </g>
+  <rect x="377" y="80" width="181" height="112" rx="16" transform="rotate(12 467 137)" fill="url(#gold)" stroke="#fff1a2" stroke-width="4"/>
+  <rect x="312" y="132" width="279" height="182" rx="37" fill="#4325af"/>
+  <rect x="308" y="126" width="282" height="177" rx="36" fill="url(#body)" stroke="#bcb0ff" stroke-width="4"/>
+  <rect x="320" y="138" width="258" height="153" rx="26" fill="none" stroke="#ddd5ff" stroke-opacity=".54" stroke-width="2" stroke-dasharray="6 6"/>
+  <rect x="517" y="186" width="85" height="66" rx="27" fill="#4229a3"/>
+  <rect x="517" y="180" width="85" height="65" rx="27" fill="#bcacff" stroke="#e2d6ff" stroke-width="3"/>
+  <circle cx="550" cy="213" r="14" fill="url(#gold)" stroke="#fff0aa" stroke-width="3"/>
+  <g fill="#261653"><ellipse cx="385" cy="207" rx="10" ry="19"/><ellipse cx="465" cy="207" rx="10" ry="19"/></g>
+  <path d="M410 226q14 20 30 0" stroke="#261653" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <g fill="#ffbce4"><ellipse cx="367" cy="231" rx="13" ry="6"/><ellipse cx="483" cy="231" rx="13" ry="6"/></g>
+ </g>
+ <use href="#star" x="577" y="89"/>
+</svg>
