@@ -185,20 +185,6 @@ a:hover {
   background: var(--lavender-soft);
   transform: scale(0.96);
 }
-.ph-speed-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 40px;
-  padding: 0 13px;
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  box-shadow: var(--shadow-sm);
-}
 .ph-cta-pill {
   display: inline-flex;
   align-items: center;
@@ -241,25 +227,6 @@ a:hover {
 }
 .ph-capsule::-webkit-scrollbar {
   display: none;
-}
-.ph-cap-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  padding-right: 6px;
-  white-space: nowrap;
-}
-.ph-live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 99px;
-  background: #10b981;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
 }
 .ph-cap-roles {
   display: inline-flex;
@@ -344,7 +311,6 @@ a:hover {
 .sky-nav .ph-nav-item:is(.active,:hover), .sky-nav .ph-circle-btn:hover {
   background: #ffffff45;
 }
-.sky-nav .ph-speed-pill { display: none; }
 .sky-nav .ph-cta-pill, .ph-hero-stage .ph-hero-cta {
   background: #30244f;
   color: white;

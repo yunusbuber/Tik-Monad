@@ -211,7 +211,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                     {t.hash &&
                       (link ? (
                         <a href={link} target="_blank" rel="noreferrer">
-                          MonadVision ↗
+                          {L("İşlem", "Transaction")} ↗
                         </a>
                       ) : (
                         <span className="mono">{t.hash.slice(0, 10)}…</span>

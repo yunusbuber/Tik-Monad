@@ -1,4 +1,4 @@
-import { RefreshCw, Sparkles, Wallet, Zap } from "lucide-react";
+import { RefreshCw, Sparkles, Wallet } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AppCtx, type AppState, type Tab, type Telemetry } from "./app-context.tsx";
 import { CreateJob } from "./components/CreateJob.tsx";
@@ -14,7 +14,7 @@ import {
   type Balances,
   type Signer,
 } from "./lib/chain.ts";
-import { CONTRACT_ADDRESS, explorerAddress, IS_LOCAL, NETWORK_NAME } from "./lib/config.ts";
+import { CONTRACT_ADDRESS, explorerAddress, IS_LOCAL } from "./lib/config.ts";
 import { friendlyError } from "./lib/contract.ts";
 import { getLang, L, setLang, subscribeLang } from "./lib/i18n.ts";
 import { TRY_PER_MON } from "./lib/ramp.ts";
@@ -130,10 +130,10 @@ function AppInner() {
         L(
           IS_LOCAL
             ? "Hazır! İşverene 10 MON, diğer rollere 1 MON yüklendi."
-            : "Hazır! Demo hesaplarına testnet MON yüklendi.",
+            : "Hazır! Demo hesaplarına test MON yüklendi.",
           IS_LOCAL
             ? "Ready! Employer funded with 10 MON, other roles with 1 MON."
-            : "Ready! Demo accounts funded with testnet MON.",
+            : "Ready! Demo accounts funded with test MON.",
         ),
       );
     } catch (e) {
@@ -174,11 +174,6 @@ function AppInner() {
   const dock = (
       <div className="ph-dock-wrap">
         <div className="ph-capsule">
-          <span className="ph-cap-label">
-            <span className="ph-live-dot" aria-hidden="true" />
-            {NETWORK_NAME}
-          </span>
-
           <div className="ph-cap-roles" role="radiogroup" aria-label={L("Aktif rol", "Active role")}>
             {roles.map((r) => {
               const active = activeKey === r.key;
@@ -295,11 +290,6 @@ function AppInner() {
               {lang === "en" ? "TR" : "EN"}
             </button>
 
-            <span className="ph-speed-pill tabular" title="Monad confirmation latency">
-              <Zap size={12} />
-              {lastTelemetry ? `${lastTelemetry.latencyMs}ms` : "0.6s"}
-            </span>
-
             {needsSetup ? (
               <AsyncButton className="ph-cta-pill" onClick={prepareAll}>
                 <Sparkles size={14} />
@@ -318,7 +308,6 @@ function AppInner() {
         {tab !== "jobs" && (
           <>
             <div className="tool-heading">
-              <span className="ph-hero-eyebrow"><Zap size={16} fill="currentColor" /> {NETWORK_NAME}</span>
               <h1>{tab === "create" ? L("Yeni iş oluştur", "Create a job") : "TRY ⇄ MON"}</h1>
               <p>{tab === "create"
                 ? L("Payları belirle, tek tıkla iş sözleşmeni oluştur.", "Set each share and create your escrow in one click.")
@@ -336,12 +325,12 @@ function AppInner() {
         <TikMark size={24} />
         <span className="ph-foot-brand">TIK</span>
         <span className="dot">·</span>
-        <span>{L("Monad üzerinde izole JobEscrow · %5 komisyon", "Isolated JobEscrow on Monad · 5% fee")}</span>
+        <span>{L("İzole JobEscrow · %5 komisyon", "Isolated JobEscrow · 5% fee")}</span>
         {contractLink && (
           <>
             <span className="dot">·</span>
             <a href={contractLink} target="_blank" rel="noreferrer" className="mono">
-              MonadVision ↗
+              {L("Kontrat", "Contract")} ↗
             </a>
           </>
         )}
