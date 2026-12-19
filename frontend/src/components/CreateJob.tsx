@@ -26,18 +26,20 @@ export function CreateJob() {
   const { signer, demo, wallet, nameOf, tryPerMon, bumpJobs, goTo } = useApp();
   const toast = useToast();
 
-  const [clientWho, setClientWho] = useState("client");
+  // MetaMask-first: with a real wallet, other parties are real people -> start from 0x address inputs.
+  const real = signer?.kind === "wallet";
+  const [clientWho, setClientWho] = useState(real ? "custom" : "client");
   const [clientCustom, setClientCustom] = useState("");
   const [amount, setAmount] = useState("1");
   const [rows, setRows] = useState<Row[]>([
-    { who: "w1", custom: "", percent: "30" },
-    { who: "w2", custom: "", percent: "30" },
+    { who: real ? "custom" : "w1", custom: "", percent: "30" },
+    { who: real ? "custom" : "w2", custom: "", percent: "30" },
   ]);
   const [contractorPct, setContractorPct] = useState("40");
   const [deadline, setDeadline] = useState(() => toLocalInput(new Date(Date.now() + 24 * 3600 * 1000)));
   const [workStart, setWorkStart] = useState(() => toLocalInput(new Date()));
   const [workEnd, setWorkEnd] = useState(() => toLocalInput(new Date(Date.now() + 8 * 3600 * 1000)));
-  const [arbiterWho, setArbiterWho] = useState("arbiter");
+  const [arbiterWho, setArbiterWho] = useState(real ? "custom" : "arbiter");
   const [arbiterCustom, setArbiterCustom] = useState("");
   const [venue, setVenue] = useState({ lat: "38.709600", lng: "35.524500", radius: "300" });
 

@@ -122,7 +122,7 @@ export function friendlyError(e: unknown): string {
     if (msg.includes(name)) return L(pair[0], pair[1]);
   }
   if (/rejected|denied|User rejected/i.test(msg)) return L("İşlem cüzdanda reddedildi", "Transaction was rejected");
-  if (/gas için MON yok|has no MON for gas/.test(msg)) return msg;
+  if (/gas için MON yok|has no MON for gas|yeterli MON yok|Not enough MON/.test(msg)) return msg;
   if (/insufficient funds|insufficient balance|exceeds balance/i.test(msg))
     return L("Yeterli MON bakiyesi yok (TRY ⇄ MON sekmesinden veya faucet'ten yükle)", "Insufficient MON balance (top up via TRY ⇄ MON or faucet)");
   if (/geolocation/i.test(msg)) return L("Konum izni verilmedi", "Location permission was denied");

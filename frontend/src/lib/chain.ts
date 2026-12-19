@@ -113,6 +113,31 @@ export async function ensureWalletChain() {
   }
 }
 
+const walletSigner = (address: string): Signer => ({ address: address as Address, label: "My wallet", kind: "wallet" });
+
+/** Silently restores an already-authorized MetaMask account (no popup). */
+export async function restoreEvmWallet(): Promise<Signer | null> {
+  const provider = getInjectedProvider();
+  if (!provider) return null;
+  try {
+    const accounts = (await provider.request({ method: "eth_accounts" })) as string[];
+    return accounts.length ? walletSigner(accounts[0]) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Calls back when the user switches (or disconnects) the MetaMask account. Returns an unsubscribe fn. */
+export function onWalletAccountChange(cb: (signer: Signer | null) => void): () => void {
+  const eth = getInjectedProvider() as
+    | { on?: (e: string, h: (a: string[]) => void) => void; removeListener?: (e: string, h: (a: string[]) => void) => void }
+    | null;
+  if (!eth?.on) return () => {};
+  const handler = (accounts: string[]) => cb(accounts.length ? walletSigner(accounts[0]) : null);
+  eth.on("accountsChanged", handler);
+  return () => eth.removeListener?.("accountsChanged", handler);
+}
+
 export async function connectEvmWallet(): Promise<Signer> {
   const provider = getInjectedProvider();
   if (!provider) throw new Error(L("MetaMask veya EVM cüzdanı bulunamadı", "No EVM wallet (e.g. MetaMask) detected"));
@@ -230,6 +255,21 @@ export async function sendContractTx(
     value: params.value,
   });
 
+  // Pin the gas limit ourselves: MetaMask's own estimate goes through the same Monad RPC check
+  // that rejects fee-carrying estimates from low-balance accounts.
+  const value = params.value ?? 0n;
+  const gas = ((await estimateGasNoFees(signer.address, params.address, data, value)) * 12n) / 10n;
+  const fees = await publicClient.estimateFeesPerGas();
+  const balance = await publicClient.getBalance({ address: signer.address });
+  if (balance < gas * fees.maxFeePerGas + value) {
+    throw new Error(
+      L(
+        `Cüzdanında yeterli MON yok: bu işlem için ~${Number(formatEther(gas * fees.maxFeePerGas + value)).toFixed(3)} MON gerekli. Faucet'ten MON al.`,
+        `Not enough MON in your wallet: this needs ~${Number(formatEther(gas * fees.maxFeePerGas + value)).toFixed(3)} MON. Get MON from the faucet.`,
+      ),
+    );
+  }
+
   const walletClient = createWalletClient({
     account: signer.address,
     chain,
@@ -242,6 +282,9 @@ export async function sendContractTx(
     data,
     value: params.value,
     chain,
+    gas,
+    maxFeePerGas: fees.maxFeePerGas,
+    maxPriorityFeePerGas: fees.maxPriorityFeePerGas,
   });
   const receipt = await publicClient.waitForTransactionReceipt({ hash });
   const latencyMs = Math.round(performance.now() - t0);
@@ -324,6 +367,7 @@ export async function sendNative(signer: Signer, to: Address, amountMon: string)
     to,
     value,
     chain,
+    gas: TRANSFER_GAS,
   });
   const receipt = await publicClient.waitForTransactionReceipt({ hash });
   const latencyMs = Math.round(performance.now() - t0);
@@ -373,7 +417,7 @@ export async function sendGasTo(to: Address, amountMon: string, connectedWallet?
     if (!provider) return null;
     await ensureWalletChain();
     const wc = createWalletClient({ account: connectedWallet.address, chain, transport: custom(provider) });
-    const hash = await wc.sendTransaction({ account: connectedWallet.address, to, value, chain });
+    const hash = await wc.sendTransaction({ account: connectedWallet.address, to, value, chain, gas: TRANSFER_GAS });
     await publicClient.waitForTransactionReceipt({ hash });
     return hash;
   }
