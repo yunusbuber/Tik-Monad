@@ -146,6 +146,9 @@ export async function sendContractTx(
   const t0 = performance.now();
 
   if (signer.kind === "demo" && signer.account) {
+    const value = params.value ?? 0n;
+    if (value > 0n) await ensureDemoGas(signer, value);
+
     // Simulate first for crisp revert reasons before sending
     await publicClient.simulateContract({
       account: signer.account,
@@ -155,6 +158,13 @@ export async function sendContractTx(
       args: params.args ?? [],
       value: params.value,
     });
+
+    // Monad RPCs reject eth_estimateGas that carries fee fields unless the sender is well funded,
+    // and viem's prepareTransactionRequest sends them. Estimate without fees, then pin gas + fees.
+    const gas = ((await estimateGasNoFees(signer.address, params.address, data, value)) * 12n) / 10n;
+    const fees = await publicClient.estimateFeesPerGas();
+    // Demo roles (e.g. a worker) may hold 0 MON; top them up from another demo role first.
+    await ensureDemoGas(signer, gas * fees.maxFeePerGas + value);
 
     const walletClient = createWalletClient({
       account: signer.account,
@@ -167,6 +177,9 @@ export async function sendContractTx(
       to: params.address,
       data,
       value: params.value,
+      gas,
+      maxFeePerGas: fees.maxFeePerGas,
+      maxPriorityFeePerGas: fees.maxPriorityFeePerGas,
     });
     const signedRaw = await walletClient.signTransaction(prepared);
 
@@ -254,10 +267,14 @@ export async function sendNative(signer: Signer, to: Address, amountMon: string)
       chain,
       transport: http(RPC_URL),
     });
+    const fees = await publicClient.estimateFeesPerGas();
     const prepared = await walletClient.prepareTransactionRequest({
       account: signer.account,
       to,
       value,
+      gas: TRANSFER_GAS,
+      maxFeePerGas: fees.maxFeePerGas,
+      maxPriorityFeePerGas: fees.maxPriorityFeePerGas,
     });
     const signedRaw = await walletClient.signTransaction(prepared);
 
@@ -345,7 +362,7 @@ export async function sendGasTo(to: Address, amountMon: string, connectedWallet?
     const normalizedKey = (sponsorKey.startsWith("0x") ? sponsorKey : `0x${sponsorKey}`) as Hex;
     const sponsorAcc = privateKeyToAccount(normalizedKey);
     const wc = createWalletClient({ account: sponsorAcc, chain, transport: http(RPC_URL) });
-    const hash = await wc.sendTransaction({ to, value, chain });
+    const hash = await wc.sendTransaction({ to, value, chain, gas: TRANSFER_GAS });
     await publicClient.waitForTransactionReceipt({ hash });
     return hash;
   }
@@ -362,6 +379,67 @@ export async function sendGasTo(to: Address, amountMon: string, connectedWallet?
   }
 
   return null;
+}
+
+const TRANSFER_GAS = 21_000n;
+// Extra MON sent on a top-up so a role can make a few more calls without another top-up.
+const GAS_TOPUP = parseEther("0.1");
+const DONOR_RESERVE = parseEther("0.01");
+
+/** eth_estimateGas without fee fields (Monad RPCs reject fee-carrying estimates from low balances). */
+async function estimateGasNoFees(from: Address, to: Address, data: Hex, value: bigint): Promise<bigint> {
+  const tx: Record<string, string> = { from, to, data };
+  if (value > 0n) tx.value = `0x${value.toString(16)}`;
+  const gas = await publicClient.request({ method: "eth_estimateGas", params: [tx as never] });
+  return BigInt(gas as string);
+}
+
+/**
+ * Ensures a demo signer holds at least `need` wei (gas limit × fee + value; Monad charges the
+ * full gas limit). If not, tops it up from the sponsor key (local Hardhat / VITE_SPONSOR_KEY)
+ * or else from the richest other demo role in this browser.
+ */
+async function ensureDemoGas(signer: Signer, need: bigint): Promise<void> {
+  const balance = await publicClient.getBalance({ address: signer.address });
+  if (balance >= need) return;
+  const topUp = need - balance + GAS_TOPUP;
+  const chain = getActiveChain();
+
+  const sponsorKey = IS_LOCAL ? LOCAL_HARDHAT_FUNDER_KEY : SPONSOR_KEY;
+  let donor: PrivateKeyAccount | undefined;
+  if (sponsorKey) {
+    donor = privateKeyToAccount((sponsorKey.startsWith("0x") ? sponsorKey : `0x${sponsorKey}`) as Hex);
+  } else {
+    const { loadDemoSigners } = await import("./wallet.ts");
+    const others = Object.values(loadDemoSigners()).filter(
+      (s) => s.account && s.address.toLowerCase() !== signer.address.toLowerCase(),
+    );
+    const balances = await Promise.all(others.map((s) => publicClient.getBalance({ address: s.address })));
+    let best = -1;
+    balances.forEach((b, i) => {
+      if (b >= topUp + DONOR_RESERVE && (best < 0 || b > balances[best])) best = i;
+    });
+    if (best >= 0) donor = others[best].account;
+  }
+
+  if (!donor) {
+    throw new Error(
+      L(
+        `${signer.label} cüzdanında gas için MON yok ve otomatik yükleme yapılacak bakiye bulunamadı. Faucet'ten ${shortAddr(signer.address)} adresine MON gönder.`,
+        `${signer.label} has no MON for gas and no funded account to top it up from. Send MON to ${shortAddr(signer.address)} from the faucet.`,
+      ),
+    );
+  }
+
+  const wc = createWalletClient({ account: donor, chain, transport: http(RPC_URL) });
+  const hash = await wc.sendTransaction({ to: signer.address, value: topUp, chain, gas: TRANSFER_GAS });
+  const receipt = await publicClient.waitForTransactionReceipt({ hash });
+  // Monad consensus checks sender balance against state a few blocks behind execution:
+  // sending right after the top-up is rejected with "insufficient balance", so wait ~4 blocks.
+  const ready = receipt.blockNumber + 4n;
+  for (let i = 0; i < 40 && (await publicClient.getBlockNumber({ cacheTime: 0 })) < ready; i++) {
+    await new Promise((r) => setTimeout(r, 300));
+  }
 }
 
 export const shortAddr = (a: string) => (a.length > 12 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a);
