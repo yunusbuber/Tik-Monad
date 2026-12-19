@@ -249,9 +249,6 @@ export function CreateJob() {
               <button type="button" className="preset-pill" onClick={() => setVenue({ lat: "38.709600", lng: "35.524500", radius: "300" })}>
                 Erciyes Teknopark, Kayseri
               </button>
-              <button type="button" className="preset-pill" onClick={() => setVenue({ lat: "41.033900", lng: "28.977200", radius: "300" })}>
-                Grand Pera, Beyoğlu
-              </button>
             </div>
             <label className="field">
               {L("Hakem", "Arbiter")}
